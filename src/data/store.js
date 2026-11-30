@@ -3,21 +3,22 @@ const seededAt = new Date().toISOString()
 let projects = [
   {
     id: 1,
-    name: 'Portfolio Website Refresh',
-    description: 'Update the visuals and project case studies.',
+    name: 'Personal Budget Tracker',
+    description: 'Build a web app to track monthly expenses and savings goals.',
     created_at: seededAt,
     updated_at: seededAt,
   },
   {
     id: 2,
-    name: 'Design Systems Workshop',
-    description: 'Prepare teaching material for the class workshop.',
+    name: 'Weather Dashboard CLI',
+    description: 'Create a command-line tool that fetches live 5-day forecasts.',
     created_at: seededAt,
     updated_at: seededAt,
   },
 ]
 
 let nextProjectId = 3
+
 
 function clone(item) {
   return { ...item }
