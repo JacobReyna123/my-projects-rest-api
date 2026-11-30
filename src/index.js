@@ -1,36 +1,36 @@
-import { Hono } from "hono";
+import { Hono } from 'hono'
+import projects from './routes/projects.js'
+import { isApiError } from './utils/errors.js'
+import { sendError } from './utils/response.js'
 
-const app = new Hono();
+const app = new Hono()
+const api = new Hono()
 
-let projects = [
-  {
-    id: 1,
-    name: "Project #1",
-    description: "First Project on Hono API",
-  },
-];
+app.use('*', async (c, next) => {
+  c.set('traceId', crypto.randomUUID())
+  await next()
+})
 
-let nextProjectId = 2;
+api.route('/projects', projects)
 
-app.get("/", (c) => {
-  return c.json({ msg: "Hello There!" });
-});
+app.route('/api', api)
 
-app.get("/projects", (c) => {
-  return c.json(projects);
-});
+app.notFound((c) => {
+  return sendError(c, 404, 'NOT_FOUND', 'Route not found.')
+})
 
-app.post("/projects", async (c) => {
-  const payload = await c.req.json();
-  console.log(payload);
-  projects.push({
-    id: nextProjectId,
-    ...payload,
-  });
+app.onError((error, c) => {
+  if (isApiError(error)) {
+    return sendError(c, error.status, error.code, error.message, error.details)
+  }
 
-  nextProjectId++;
+  console.error('Unhandled error:', error)
+  return sendError(
+    c,
+    500,
+    'INTERNAL_SERVER_ERROR',
+    'An unexpected server error occurred.',
+  )
+})
 
-  return c.json({ ...payload, id: nextProjectId - 1 });
-});
-
-export default app;
+export default app
