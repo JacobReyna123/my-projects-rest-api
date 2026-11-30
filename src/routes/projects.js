@@ -1,17 +1,23 @@
 import { Hono } from 'hono'
-import { listProjects, createProject } from '../data/store.js'
+import { listProjects, getProjectById } from '../data/store.js'
+import { ApiError } from '../utils/errors.js'
+import { sendCollection, sendResource } from '../utils/response.js'
 
 const projects = new Hono()
 
 projects.get('/', (c) => {
   const data = listProjects()
-  return c.json(data)
+  return sendCollection(c, data)
 })
 
-projects.post('/', async (c) => {
-  const payload = await c.req.json()
-  const newProject = createProject(payload)
-  return c.json(newProject, 201)
+projects.get('/:id', (c) => {
+  const project = getProjectById(+c.req.param('id'))
+
+  if (!project) {
+    throw new ApiError(404, 'NOT_FOUND', 'Project not found.')
+  }
+
+  return sendResource(c, project)
 })
 
 export default projects
