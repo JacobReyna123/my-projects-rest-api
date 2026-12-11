@@ -15,11 +15,17 @@ api.route('/projects', projects)
 
 app.route('/api', api)
 
+app.get('/', (c) => {
+  return c.json({
+    message: 'Projects REST API is running',
+    endpoints: ['/api/projects'],
+  })
+})
+
 app.notFound((c) => {
   console.log('404 hit on:', c.req.method, c.req.url)
   return sendError(c, 404, 'NOT_FOUND', 'Route not found.')
 })
-
 
 app.onError((error, c) => {
   if (isApiError(error)) {
